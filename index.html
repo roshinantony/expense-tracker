@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Budget</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f4f4;
+    text-align: center;
+}
+
+.container {
+    width: 350px;
+    margin: auto;
+    margin-top: 50px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px gray;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+    width: 80%;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.add-btn {
+    background: green;
+}
+
+.clear-btn {
+    background: red;
+}
+
+li {
+    background: #eee;
+    margin: 5px;
+    padding: 8px;
+    border-radius: 5px;
+}
+
+.total {
+    font-size: 20px;
+    margin-top: 15px;
+    font-weight: bold;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h2>Trip Budget</h2>
+
+    <input type="text" id="itemName" placeholder="Expense name">
+    <input type="number" id="itemPrice" placeholder="Price ₹">
+    <input type="date" id="itemDate">
+
+    <br>
+
+    <button class="add-btn" onclick="addExpense()">Add</button>
+    <button class="clear-btn" onclick="clearHistory()">Clear History</button>
+
+    <ul id="list"></ul>
+
+    <div class="total">Total: ₹ <span id="total">0</span></div>
+</div>
+
+<script>
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+function render() {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+    let total = 0;
+
+    expenses.forEach((item) => {
+        let li = document.createElement("li");
+        li.textContent = `${item.name} - ₹${item.price} (${item.date})`;
+        list.appendChild(li);
+        total += item.price;
+    });
+
+    document.getElementById("total").textContent = total;
+}
+
+function addExpense() {
+    let name = document.getElementById("itemName").value;
+    let price = parseFloat(document.getElementById("itemPrice").value);
+    let date = document.getElementById("itemDate").value;
+
+    if (name === "" || isNaN(price) || date === "") {
+        alert("Enter all details");
+        return;
+    }
+
+    expenses.push({ name, price, date });
+
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+
+    render();
+
+    document.getElementById("itemName").value = "";
+    document.getElementById("itemPrice").value = "";
+    document.getElementById("itemDate").value = "";
+}
+
+function clearHistory() {
+    if (confirm("Are you sure to clear all history?")) {
+        expenses = [];
+        localStorage.removeItem("expenses");
+        render();
+    }
+}
+
+// Load saved data
+render();
+</script>
+
+</body>
+</html>
